@@ -31,6 +31,13 @@ async function zeig(img, i, art) {
   catch { delete img.dataset.da; }
 }
 
+// Schiebt einen beschnittenen Ausschnitt (Seitenverhältnis a) so, dass das Gesicht darin bleibt
+const grenze = (v, a, b) => Math.max(a, Math.min(b, v));
+function insBild(img, i, a) {
+  const f = D.fotos[i], r = f.w / f.h, p = (m, v) => v > .999 ? 50 : grenze((m - v / 2) / (1 - v), 0, 1) * 100;
+  img.style.objectPosition = r > a ? `${p(f.x, a / r)}% 50%` : `50% ${p(f.y, r / a)}%`;
+}
+
 /* ---------- Merken, was offen ist (nur auf diesem Gerät) ---------- */
 const PRE = 'unterdembaum:';
 const fach = () => PRE + D.fam + ':' + (probe ? 'probe' : 'ich') + D.ich + ':' + ich;
@@ -57,14 +64,17 @@ const STILLE = 'data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAA
 const lieder = []; let lied = 0;
 async function ladeLied(i) { lieder[i] = URL.createObjectURL(new Blob([await hole('f/' + D.musik[i], FK)], { type: 'audio/mpeg' })); }
 function spieleLied(i) { const lief = !!musik.src; lied = i; musik.src = lieder[i]; if (lief && !stumm && !document.hidden) musik.play().catch(() => {}); }
-async function ladeMusik() { await ladeLied(0); spieleLied(0); }
+async function ladeMusik() { await ladeLied(0); spieleLied(0); if (!stumm && musik.paused) musik.play().catch(() => {}); } // klappt nur, wo der Browser es ohne Berührung erlaubt
 // Nächstes Lied; solange es noch lädt, läuft das aktuelle noch einmal
 musik.onended = () => { if (!lieder.length) return; const n = (lied + 1) % D.musik.length; spieleLied(lieder[n] ? n : lied); };
 function tonBild() {
   $('#ton').innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/>' + (stumm ? '<path d="M17 9l5 6M22 9l-5 6"/>' : '<path d="M16.5 9q2 3 0 6M19.5 6.5q4 5.500 0 11"/>') + '</svg>';
   $('#ton').setAttribute('aria-label', stumm ? 'Ton einschalten' : 'Ton ausschalten');
 }
-$('#ton').onclick = () => { stumm = !stumm; if (stumm) musik.pause(); tonAn(); tonBild(); };
+// Läuft noch nichts, startet der Lautsprecher die Musik, statt sie stumm zu schalten
+$('#ton').onclick = e => { e.stopPropagation(); if (stumm || !musik.paused) stumm = !stumm; if (stumm) musik.pause(); tonAn(); tonBild(); };
+// Browser erlauben Ton erst nach einer Berührung: die erste irgendwo genügt, und jede weitere holt eine hängende Musik zurück
+for (const art of ['click', 'touchend', 'keydown']) document.addEventListener(art, e => { if (!stumm && musik.paused && D && !e.target.closest?.('#ton')) tonAn(); }, { passive: true });
 document.addEventListener('visibilitychange', () => { if (document.hidden) musik.pause(); else if (!stumm && ac) tonAn(); });
 function ping(f, t = 0, v = .2, d = 1.2) {
   if (!ac) return;
@@ -233,7 +243,7 @@ function buehne() {
 // Plätze unterm Baum: hinten 2, Mitte 3, vorn der Rest. [x, y der Standfläche, Breite]
 function plaetze(n) {
   const v = n - 5, vorn = Array.from({ length: v }, (_, i) => [v > 3 ? .128 + i * .248 : .2 + i * .3, .868 + (i % 2 ? .014 : 0), v > 3 ? .212 : .23]);
-  return [[imBild(.365), .67, .16], [imBild(.625), .672, .16], [.2, .752, .205], [.5, .742, .205], [.8, .756, .205], ...vorn];
+  return [[imBild(.335), .672, .155], [imBild(.655), .674, .155], [.2, .752, .205], [.5, .742, .205], [.8, .756, .205], ...vorn];
 }
 
 /* ---------- Geschenke ---------- */
@@ -293,8 +303,8 @@ function maleRaum() {
     b.setAttribute('aria-label', (o ? 'Geöffnetes Geschenk: ' : 'Geschenk für ') + name); b.onclick = () => tipp(i, b); z.append(b);
   });
   $('#ansage').textContent = offen.includes(ich) ? 'Frohe Weihnachten, ' + D.namen[ich] + '!' : text('Welches ist [deins|eures], ', ich) + D.namen[ich] + '?';
-  $('#krippe').hidden = !offen.length; if (offen.length) zeig($('#krippe img'), 0, 'k');
-  const a = $('#admin'); a.hidden = !D.admin; a.textContent = probe ? 'Ansicht: ' + D.namen[ich] : 'Admin'; $('#raum').classList.toggle('hatadmin', D.admin);
+  $('#krippe').hidden = !offen.length; if (offen.length) insBild($('#krippe img'), 0, 1.5); zeig($('#krippe img'), 0, 'k');
+  const a = $('#admin'); adminKnopf(); a.textContent = probe ? 'Ansicht: ' + D.namen[ich] : 'Admin'; $('#raum').classList.toggle('hatadmin', D.admin);
 }
 function tipp(i, el) {
   if (i !== ich) return santa(i, el);
@@ -308,9 +318,11 @@ $('#krippe').onclick = () => { anzeige = lies().includes(ich) ? ich : lies()[0];
 
 /* ---------- Ansichten mit Zurück-Taste ---------- */
 const stapel = [];
-function auf(sel, zu) { $(sel).hidden = false; stapel.push(() => { $(sel).hidden = true; zu && zu(); }); history.pushState({ tiefe: stapel.length }, ''); }
+// Admin-Knopf nur direkt am Baum: sonst läge er über "Zum Baum" und "Beenden"
+const adminKnopf = () => { $('#admin').hidden = !D?.admin || stapel.length > 0 || $('#raum').matches('.vorher'); };
+function auf(sel, zu) { $(sel).hidden = false; stapel.push(() => { $(sel).hidden = true; zu && zu(); }); history.pushState({ tiefe: stapel.length }, ''); adminKnopf(); }
 const zurueck = (n = 1) => { n = Math.min(n, stapel.length); if (n) history.go(-n); };
-addEventListener('popstate', e => { const t = e.state?.tiefe || 0; while (stapel.length > t) stapel.pop()(); });
+addEventListener('popstate', e => { const t = e.state?.tiefe || 0; while (stapel.length > t) stapel.pop()(); adminKnopf(); });
 document.querySelectorAll('.eins').forEach(b => b.onclick = () => zurueck());
 document.querySelectorAll('.zumbaum').forEach(b => b.onclick = () => zurueck(9));
 addEventListener('keydown', e => {
@@ -375,7 +387,7 @@ async function offenbaren(mx, r, g) {
   const lage3 = [[-7, -9, 6], [6, 8, -4], [-4, 6, 8], [5, -7, -7], [-1.5, 0, 0]];
   for (let k = 0; k < 5; k++) {
     const f = (4 - k) % D.fotos.length, url = await foto(f, 'g').catch(() => ''); if (weg()) return;
-    const a = document.createElement('div'), im = new Image(), [w, dx, dy] = lage3[k], end = `translate(${dx}px,${dy}px) rotate(${w}deg)`; im.alt = ''; im.src = url; a.append(im); await im.decode().catch(() => {}); if (weg()) return;
+    const a = document.createElement('div'), im = new Image(), [w, dx, dy] = lage3[k], end = `translate(${dx}px,${dy}px) rotate(${w}deg)`; im.alt = ''; im.src = url; insBild(im, f, 1.5); a.append(im); await im.decode().catch(() => {}); if (weg()) return;
     klang.klick(); brumm(18); if (!RUHIG) an($('#blitz'), [{ opacity: .8 }, { opacity: 0 }], { duration: 520, easing: 'ease-out' });
     $('#abzuege').append(a); an(a, [{ transform: 'scale(1.18)', opacity: 0 }, { transform: 'scale(1.1)', opacity: 1, offset: .25 }, { transform: end, opacity: 1 }], { duration: 620, easing: 'ease-out' });
     await warte(k < 3 ? 820 : 950); if (weg()) return;
@@ -391,7 +403,7 @@ async function offenbaren(mx, r, g) {
   klang.landen(); funken(zr.left + zr.width / 2, zr.top + zr.height / 2, 36, 240); puff(zr.left + zr.width / 2, zr.bottom, 24, 170); $('#auspacken').hidden = true;
   await warte(2000); if (weg()) return;
   // Brief ersetzt das Auspacken im Verlauf, damit "Zurück" zum Baum führt
-  stapel.pop(); packWeg(); $('#brief').hidden = false; schreibe(); stapel.push(() => { $('#brief').hidden = true; });
+  stapel.pop(); packWeg(); $('#brief').hidden = false; schreibe(); stapel.push(() => { $('#brief').hidden = true; }); adminKnopf();
 }
 const ps = $('#auspacken');
 ps.addEventListener('pointerdown', e => { if (sperre || stufe < 0) return; zug = { x: e.clientX, y: e.clientY, p: 0 }; try { ps.setPointerCapture(e.pointerId); } catch {}  });
@@ -418,7 +430,7 @@ $('#briefzu').onclick = () => zurueck(); $('#zudenbildern').onclick = () => gale
 const spur = $('#spur'); let pos = 0;
 function baueGalerie() {
   spur.replaceChildren(...D.fotos.map((f, i) => { const s = document.createElement('div'); s.className = 'bild'; s.innerHTML = `<div style="--a:${f.w / f.h};--r:${[-.8, .7, -.4, 1][i % 4]}deg"><img alt="Bild ${i + 1}"></div>`; return s; }));
-  $('#kacheln').replaceChildren(...D.fotos.map((f, i) => { const b = document.createElement('button'); b.innerHTML = `<img alt="Bild ${i + 1} öffnen">`; b.onclick = () => { zurueck(); springe(i, 'instant'); }; return b; }));
+  $('#kacheln').replaceChildren(...D.fotos.map((f, i) => { const b = document.createElement('button'); b.innerHTML = `<img alt="Bild ${i + 1} öffnen">`; b.onclick = () => { zurueck(); springe(i, 'instant'); }; insBild(b.firstChild, i, 1); return b; }));
   $('#alle').textContent = `Alle ${D.fotos.length}`;
 }
 function stand() {
@@ -435,6 +447,13 @@ $('#alle').onclick = async () => { auf('#raster'); $('#raster').scrollTop = 0; c
 
 /* ---------- Film ---------- */
 let film = 0, wach;
+function fahrt(f, W, H) { // Anfang und Ende als Lage des Fotos auf dem Bildschirm
+  const passt = Math.min(W / f.w, H / f.h), fuellt = Math.max(W / f.w, H / f.h), nah = Math.min(fuellt * 1.14, passt / .66), weit = nah > fuellt ? fuellt : Math.max(passt, nah * .8);
+  return [weit, nah].map(s => { const w = f.w * s, h = f.h * s, lage = (m, g, B) => g > B ? grenze(B / 2 - m * g, B - g, 0) : (B - g) / 2; return { w, h, x: lage(f.x, w, W), y: lage(f.y, h, H) }; });
+}
+function hauch(im) { // weicher Hintergrund aus demselben Foto
+  const c = document.createElement('canvas'); c.width = 24; c.height = 24; c.className = 'hauch'; c.getContext('2d').drawImage(im, 0, 0, 24, 24); return c;
+}
 $('#film').onclick = async () => {
   const nr = ++film, l = $('#leinwand'); l.replaceChildren(); $('#abspann').hidden = true;
   auf('#kino', () => { film++; l.replaceChildren(); try { wach?.release(); } catch {} });
@@ -443,11 +462,12 @@ $('#film').onclick = async () => {
   for (let i = 0; i < D.fotos.length; i++) {
     let url; try { url = await foto(i, 'g'); } catch { continue; }
     if (nr !== film) return; if (i + 1 < D.fotos.length) foto(i + 1, 'g').catch(() => {});
-    const f = D.fotos[i], W = innerWidth, Hh = innerHeight, sk = Math.max(W / f.w, Hh / f.h) * 1.06, bw = f.w * sk, bh = f.h * sk, im = new Image(); im.alt = ''; im.src = url; im.style.width = bw + 'px'; im.style.height = bh + 'px'; l.append(im); await im.decode().catch(() => {});
-    if (nr !== film) return;
-    const rx = bw - W, ry = bh - Hh, T = (a, b) => `translate(${-rx * a}px,${-ry * b}px)`, v = i % 2;
-    im.animate([{ transform: T(v ? .9 : .1, .35) }, { transform: T(v ? .1 : .9, .5) }], { duration: rx > W * .4 ? 9000 : 7000, easing: 'ease-in-out', fill: 'forwards' }); im.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1100, fill: 'forwards' });
-    const weg = alt; alt = im; setTimeout(() => weg?.remove(), 1200); await warte(rx > W * .4 ? 7800 : 5800); if (nr !== film) return;
+    const im = new Image(); im.alt = ''; im.src = url; await im.decode().catch(() => {}); if (nr !== film) return;
+    // Fahrt immer auf das Gesicht zu oder davon weg; es bleiben stets mindestens zwei Drittel des Fotos im Bild
+    const szene = document.createElement('div'), [von, nach] = fahrt(D.fotos[i], innerWidth, innerHeight), v = i % 2, dauer = 7000; szene.className = 'szene'; szene.append(hauch(im), im); l.append(szene);
+    im.style.width = von.w + 'px'; im.style.height = von.h + 'px'; const T = a => `translate(${a.x}px,${a.y}px) scale(${a.w / von.w})`;
+    im.animate([{ transform: T(v ? nach : von) }, { transform: T(v ? von : nach) }], { duration: dauer, easing: 'ease-in-out', fill: 'forwards' }); szene.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1100, fill: 'forwards' });
+    const weg = alt; alt = szene; setTimeout(() => weg?.remove(), 1200); await warte(dauer - 1200); if (nr !== film) return;
   }
   alt?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1200, fill: 'forwards' }); $('#abspann').hidden = false; funken(innerWidth / 2, innerHeight / 2, 80, 420);
 };
@@ -463,7 +483,7 @@ $('#allezu').onclick = () => { notfall = {}; try { Object.keys(localStorage).fil
 
 /* ---------- Los geht's ---------- */
 $('#rein').onclick = () => {
-  tonAn(); klang.gloeckchen(); $('#raum').removeAttribute('aria-hidden'); $('#start').classList.add('rein'); $('#raum').classList.remove('vorher');
+  tonAn(); klang.gloeckchen(); $('#raum').removeAttribute('aria-hidden'); $('#start').classList.add('rein'); $('#raum').classList.remove('vorher'); adminKnopf();
   sog = RUHIG ? 0 : 1.3; if (!RUHIG) zisch(300, 1500, 1.2, .25); setTimeout(() => { drin = true; welt?.laufe(!RUHIG && !sparsam); }, RUHIG ? 0 : 1100); setTimeout(() => { $('#start').hidden = true; }, RUHIG ? 50 : 1500);
 };
 addEventListener('hashchange', () => location.reload());

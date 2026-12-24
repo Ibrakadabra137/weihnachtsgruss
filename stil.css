@@ -55,7 +55,7 @@ section,#raum{position:fixed;inset:0}
 #raum:is(.vorher,.fern) #lichter{visibility:hidden}
 #lichter i{position:absolute;width:30px;height:30px;margin:-15px;border-radius:50%;background:radial-gradient(#fff6dc 0 7%,#ffc766b0 16%,#ffb14d38 40%,transparent 68%);animation:funkeln var(--d) ease-in-out infinite alternate}
 @keyframes funkeln{from{opacity:.08}to{opacity:1}}
-#krippe{position:absolute;left:50%;top:60.8%;width:25%;transform:translate(-50%,-50%) rotate(-3deg);background:#fff;padding:4px;box-shadow:0 0 38px 12px #ffc76699,0 7px 14px #0a1522aa}
+#krippe{position:absolute;left:50%;top:57.4%;width:27%;transform:translate(-50%,-50%) rotate(-3deg);background:#fff;padding:4px;box-shadow:0 0 38px 12px #ffc76699,0 7px 14px #0a1522aa}
 #krippe img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
 #tiere button{position:absolute}
 #aura{position:absolute;translate:-50% -50%;border-radius:50%;background:radial-gradient(#fff0bf 10%,#ffcf70cc 34%,#ffb84a55 52%,transparent 70%);animation:funkeln 1.5s ease-in-out infinite alternate;transition:opacity .9s}
@@ -116,7 +116,9 @@ img.da{opacity:1!important}
 #kacheln button{background:#fff;padding:5px;aspect-ratio:1}
 #kacheln img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
 #kino{z-index:45;background:#060d16;overflow:hidden}
-#leinwand img{position:absolute;top:0;left:0;max-width:none;opacity:0;will-change:transform,opacity}
+.szene{position:absolute;inset:0;overflow:hidden;opacity:0;background:#060d16;will-change:opacity}
+.szene img{position:absolute;top:0;left:0;max-width:none;transform-origin:0 0;will-change:transform;box-shadow:0 0 50px #0008}
+.hauch{position:absolute;left:-10%;top:-10%;width:120%;height:120%;opacity:.5;filter:blur(24px)}
 #abspann{position:absolute;inset:0;margin:0;display:grid;place-items:center;text-align:center;font:400 clamp(40px,12vw,80px)/1.1 Yeseva,serif;animation:auf 1.5s}
 @keyframes auf{from{opacity:0}}
 
