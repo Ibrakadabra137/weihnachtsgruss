@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Unter dem Baum</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#10202b">
+<meta property="og:title" content="Unter dem Baum liegt etwas für dich">
+<meta property="og:description" content="Antippen, Ton an und auspacken.">
+<meta property="og:image" content="https://ibrakadabra137.github.io/weihnachtsgruss/vorschau.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='4' y='11' width='24' height='18' rx='2' fill='%23b3263a'/><rect x='13' y='11' width='6' height='18' fill='%23f0c868'/><path d='M16 11C8 11 6 3 11 4s5 7 5 7 0-6 5-7 3 7-5 7z' fill='%23f0c868'/></svg>">
+<link rel="preload" as="image" href="wald.jpg">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+
+<main id="raum" class="vorher" aria-hidden="true">
+  <div class="weit"></div>
+  <header><h1 id="ansage"></h1></header>
+  <div id="buehne">
+    <img class="wald" src="wald.jpg" alt="">
+    <img class="wald nebel" src="wald-fern.jpg" alt="">
+    <div id="lichter"></div>
+    <button id="krippe" hidden aria-label="Bilder anschauen"><img alt=""></button>
+    <div id="tiere"></div>
+    <div id="aura"></div>
+    <canvas id="welt" aria-hidden="true"></canvas>
+    <div id="geschenke"></div>
+  </div>
+</main>
+
+<div id="leiste">
+  <button id="admin" class="pille" hidden>Admin</button>
+  <button id="ton" class="rund" aria-label="Ton ausschalten"></button>
+</div>
+
+<section id="start">
+  <div class="starttext">
+    <h1 id="startname">Einen Moment …</h1>
+    <button id="rein" class="gross" hidden>Zum Weihnachtsbaum</button>
+    <p id="starthinweis"></p>
+  </div>
+</section>
+
+<section id="auspacken" hidden aria-label="Geschenk auspacken">
+  <canvas id="nah" aria-hidden="true"></canvas>
+  <p id="anleitung" aria-live="polite"></p>
+  <button id="paket" aria-label="Geschenk auspacken"></button>
+  <div id="shooting" hidden><div id="abzuege"></div><div id="sucher"><i></i><i></i><i></i><i></i></div></div>
+  <div id="blitz"></div>
+</section>
+
+<section id="brief" hidden role="dialog" aria-label="Weihnachtsgruß">
+  <div class="blatt"><div id="brieftext"></div>
+    <button id="zudenbildern" class="gross">Bilder anschauen</button>
+    <button id="briefzu" class="still">Zurück zum Baum</button>
+  </div>
+</section>
+
+<section id="galerie" hidden role="dialog" aria-label="Bilder">
+  <div id="spur" tabindex="0"></div>
+  <p id="zaehler" aria-live="polite"></p>
+  <nav>
+    <button id="zurueck" class="rund" aria-label="Vorheriges Bild"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button id="alle" class="pille">Alle ansehen</button>
+    <button id="film" class="pille">Film ab</button>
+    <button id="weiter" class="rund" aria-label="Nächstes Bild"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </nav>
+  <button class="pille zumbaum">Zum Baum</button>
+</section>
+
+<section id="raster" hidden role="dialog" aria-label="Alle Bilder">
+  <h2 id="kindname"></h2><div id="kacheln"></div>
+  <button class="pille eins">Zurück</button>
+</section>
+
+<section id="kino" hidden role="dialog" aria-label="Film">
+  <div id="leinwand"></div><p id="abspann" hidden>Frohe Weihnachten!</p>
+  <button class="pille eins">Beenden</button>
+</section>
+
+<section id="santa" hidden role="alertdialog" aria-labelledby="santatext">
+  <div class="blase"><p id="santatext"></p><button id="santaok" class="gross"></button><button id="santatrotzdem" class="still" hidden>Als Admin trotzdem öffnen</button></div>
+  <svg viewBox="0 0 300 280" aria-hidden="true">
+    <g class="mann">
+      <path d="M40 290Q40 190 150 185T260 290Z" fill="#c22f3b"/><path d="M137 200h26v90h-26z" fill="#fbf6ec"/>
+      <circle cx="150" cy="128" r="58" fill="#f3c3a2"/>
+      <path d="M88 112Q80 215 150 232Q220 215 212 112Q206 142 176 146Q150 134 124 146Q94 142 88 112Z" fill="#fffaf0"/>
+      <path d="M150 150q-16-14-38 2q10 16 38 6q28 10 38-6q-22-16-38-2z" fill="#fff"/><path d="M150 150q-16-14-38 2q10 16 38 6q28 10 38-6q-22-16-38-2z" fill="none" stroke="#e6dccb" stroke-width="2"/>
+      <path d="M137 166q13 14 26 0z" fill="#8e2230"/>
+      <circle cx="150" cy="138" r="11" fill="#e58f77"/><circle cx="108" cy="134" r="10" fill="#eba48a" opacity=".7"/><circle cx="192" cy="134" r="10" fill="#eba48a" opacity=".7"/>
+      <g class="augen" fill="#2b2320"><circle cx="128" cy="115" r="5.5"/><circle cx="172" cy="115" r="5.5"/><circle cx="130" cy="113" r="1.7" fill="#fff"/><circle cx="174" cy="113" r="1.7" fill="#fff"/></g>
+      <path d="M114 102q13-10 26 0M160 102q13-10 26 0" stroke="#fffaf0" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <path d="M92 84Q104 14 172 18Q232 24 248 88Q222 62 204 84Z" fill="#c22f3b"/><path d="M204 84Q214 50 172 18Q232 24 248 88Q226 66 204 84Z" fill="#9f2430"/>
+      <circle cx="248" cy="96" r="15" fill="#fffaf0"/><rect x="82" y="74" width="136" height="26" rx="13" fill="#fffaf0"/>
+    </g>
+    <g class="finger"><path d="M232 300L246 218h36l6 82z" fill="#c22f3b"/><rect x="238" y="204" width="50" height="20" rx="10" fill="#fffaf0"/><path d="M244 206v-28q0-8 8-8v-34q0-9 8-9t8 9v32h6q10 0 10 11v27z" fill="#3a5a45"/></g>
+  </svg>
+</section>
+
+<section id="adminblatt" hidden role="dialog" aria-label="Admin">
+  <div class="blatt"><h2>Admin</h2>
+    <p>Tippst du auf ein fremdes Geschenk, kannst du es nach der Warnung trotzdem öffnen. Oder du schaust dir die Seite genau so an, wie sie eine Person sieht:</p>
+    <div id="ansichten"></div>
+    <button id="allezu" class="gross">Alle Geschenke wieder einpacken</button>
+    <button class="still eins">Schließen</button>
+  </div>
+</section>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<audio id="musik"></audio>
+<script src="drei.js"></script>
+<script src="seite.js"></script>
+</body>
+</html>
